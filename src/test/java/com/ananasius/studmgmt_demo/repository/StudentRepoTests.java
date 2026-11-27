@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// import java.util.List;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,19 +38,16 @@ public class StudentRepoTests {
         assertEquals(desClass.getId(), saved.getClassEntity().getId());
     }
 
-    /*
-     * @Test
-     *
-     * @Transactional
-     * public void test() {
-     * List<Student> results = repo.findAll();
-     * for (Student result : results) {
-     * System.out.println(result.toString());
-     * }
-     *
-     * Student idResult = repo.findById(1).orElseThrow();
-     * System.out.println("test(id: 1) >> " + idResult.toString());
-     * }
-     */
+    @Test
+    @Transactional
+    public void test() {
+        List<Student> results = repo.findAll();
+        for (Student result : results) {
+            System.out.println(result.toString());
+        }
+
+        Student idResult = repo.findById(1).orElseThrow();
+        System.out.println("test(id: 1) >> " + idResult.toString());
+    }
 
 }
