@@ -35,6 +35,9 @@ build/
 
 ### Github ###
 
+### Postman ###
+postman/
+
 target/
 pom.xml.tag
 pom.xml.releaseBackup
