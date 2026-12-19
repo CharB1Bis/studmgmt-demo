@@ -35,6 +35,10 @@ public class StudentCourseScore {
         this.score = score;
     }
 
+    public StudentCourseScoreId getId() {
+        return id;
+    }
+
     public Student getStudent() {
         return student;
     }

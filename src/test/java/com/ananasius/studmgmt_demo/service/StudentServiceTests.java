@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,9 +22,6 @@ import com.ananasius.studmgmt_demo.repository.ClassEntityRepo;
 import com.ananasius.studmgmt_demo.repository.CourseRepo;
 import com.ananasius.studmgmt_demo.repository.StudentCourseScoreRepo;
 import com.ananasius.studmgmt_demo.repository.StudentRepo;
-
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 
 @SpringBootTest
 public class StudentServiceTests {
@@ -45,6 +45,93 @@ public class StudentServiceTests {
 
     @Autowired
     private StudentCourseScoreRepo scoreRepo;
+
+    private ClassEntity createTestClass() {
+        ClassEntity entity = new ClassEntity("Test Teacher");
+        return classRepo.save(entity);
+    }
+
+    private Student createTestStudent() {
+        ClassEntity classEntity = createTestClass();
+        Student entity = new Student("Test Student", classEntity);
+        return studentRepo.save(entity);
+    }
+
+    private Course createTestCourse() {
+        Course entity = new Course("Test Course", 1);
+        return courseRepo.save(entity);
+    }
+
+    @Test
+    @Transactional
+    void findStudentsByClassIdSuccessfully() {
+        // Arrange
+        Student student = createTestStudent();
+        createTestStudent(); // 另一個班級的學生
+
+        int studentId = student.getId();
+        int classId = student.getClassEntity().getId();
+
+        em.flush();
+        em.clear();
+
+        // Act
+        var result = studentService.findStudentsByClassId(classId);
+
+        // Assert
+        assertEquals(1, result.size());
+        assertEquals(studentId, result.getFirst().getId());
+    }
+
+    @Test
+    @Transactional
+    void transferStudentSuccessfully() {
+        // Arrange
+        Student student = createTestStudent();
+        ClassEntity newClass = createTestClass();
+
+        int studentId = student.getId();
+        int newClassId = newClass.getId();
+
+        // Act
+        studentService.transferStudent(studentId, newClassId);
+
+        em.flush();
+        em.clear();
+
+        // Assert
+        Student stored = studentRepo.findById(studentId).orElseThrow();
+
+        assertEquals(newClassId, stored.getClassEntity().getId());
+    }
+
+    @Test
+    @Transactional
+    void deleteStudentWithEnrollments() {
+        // Arrange
+        Student student = createTestStudent();
+        Course course = createTestCourse();
+
+        int studentId = student.getId();
+
+        StudentCourseScore enrollment = new StudentCourseScore(student, course, 80);
+
+        scoreRepo.saveAndFlush(enrollment);
+
+        StudentCourseScoreId enrollmentId = new StudentCourseScoreId(studentId, course.getId());
+
+        em.clear();
+
+        // Act
+        studentService.deleteStudent(studentId);
+
+        em.flush();
+        em.clear();
+
+        // Assert
+        assertFalse(studentRepo.existsById(studentId));
+        assertFalse(scoreRepo.existsById(enrollmentId));
+    }
 
     @Test
     @Transactional
@@ -84,22 +171,6 @@ public class StudentServiceTests {
         assertThrows(IllegalArgumentException.class,
                 () -> studentService.registerStudent("    ", 1));
 
-    }
-
-    private ClassEntity createTestClass() {
-        ClassEntity entity = new ClassEntity("Test Teacher");
-        return classRepo.save(entity);
-    }
-
-    private Student createTestStudent() {
-        ClassEntity classEntity = createTestClass();
-        Student entity = new Student("Test Student", classEntity);
-        return studentRepo.save(entity);
-    }
-
-    private Course createTestCourse() {
-        Course entity = new Course("Test Course", 1);
-        return courseRepo.save(entity);
     }
 
     @Test

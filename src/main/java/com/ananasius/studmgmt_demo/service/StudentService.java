@@ -3,8 +3,11 @@ package com.ananasius.studmgmt_demo.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ananasius.studmgmt_demo.DTO.StudentResponse;
 import com.ananasius.studmgmt_demo.entity.*;
 import com.ananasius.studmgmt_demo.repository.*;
+
+import java.util.List;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -25,6 +28,64 @@ public class StudentService {
         this.classRepo = classRepo;
         this.courseRepo = courseRepo;
         this.scoreRepo = scoreRepo;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Student> findAllStudents() {
+        return studentRepo.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public Student findStudentById(int studentId) {
+        if (studentId <= 0) {
+            throw new IllegalArgumentException("Invalid student id!");
+        }
+
+        return studentRepo.findById(studentId)
+                .orElseThrow(() -> new IllegalArgumentException("Student not found!"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Student> findStudentsByClassId(int classId) {
+        if (classId <= 0) {
+            throw new IllegalArgumentException("Invalid class id!");
+        }
+
+        ClassEntity classEntity = classRepo.findById(classId)
+                .orElseThrow(() -> new IllegalArgumentException("Class not found!"));
+
+        return studentRepo.findByClassEntity(classEntity);
+    }
+
+    @Transactional
+    public Student updateStudentName(int studentId, String name) {
+        if (name == null || name.isBlank() || name.length() > 50) {
+            throw new IllegalArgumentException("Invalid student name!");
+        }
+        Student student = this.findStudentById(studentId);
+
+        student.setName(name);
+        return student;
+    }
+
+    @Transactional
+    public Student transferStudent(int studentId, int classId) {
+        if (classId <= 0) {
+            throw new IllegalArgumentException("Invalid class id!");
+        }
+        Student student = this.findStudentById(studentId);
+        ClassEntity classEntity = classRepo.findById(classId)
+                .orElseThrow(() -> new IllegalArgumentException("Class not found!"));
+
+        student.setClassEntity(classEntity);
+        return student;
+    }
+
+    @Transactional
+    public void deleteStudent(int studentId) {
+        Student student = this.findStudentById(studentId);
+
+        studentRepo.delete(student);
     }
 
     @Transactional
@@ -88,5 +149,19 @@ public class StudentService {
         record.setScore(score);
 
         return record;
+    }
+
+    /* Mappers */
+    @Transactional
+    public StudentResponse toResponse(Student student) {
+        return new StudentResponse(
+                student.getId(),
+                student.getName(),
+                student.getClassEntity().getId());
+    }
+
+    @Transactional
+    public List<StudentResponse> toResponses(List<Student> students) {
+        return students.stream().map(this::toResponse).toList();
     }
 }
