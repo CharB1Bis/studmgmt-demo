@@ -1,7 +1,10 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import axios from "axios";
+import StudentDeleteButton from "@/components/StudentDeleteButton.vue";
+
 const students = ref([]);
+
 async function getStudents() {
   try {
     const response = await axios.get("http://localhost:8080/api/student");
@@ -41,6 +44,12 @@ onMounted(() => {
             }"
             >詳情</RouterLink
           >
+        </td>
+        <td>
+          <StudentDeleteButton
+            :student-id="student.id"
+            @deleted="getStudents"
+          />
         </td>
       </tr>
     </tbody>

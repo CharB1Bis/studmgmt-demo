@@ -1,9 +1,14 @@
 <script setup>
 import { ref, onMounted } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import axios from "axios";
+
+import StudentDeleteButton from "@/components/StudentDeleteButton.vue";
+
 const requestId = Number(useRoute().params.id);
 const student = ref(null);
+const router = useRouter();
+
 async function getStudent() {
   try {
     const response = await axios.get(
@@ -25,6 +30,12 @@ onMounted(() => {
     <p>Id：{{ student.id }}</p>
     <p>姓名：{{ student.name }}</p>
     <p>班級 Id：{{ student.classId }}</p>
+    <p>
+      <StudentDeleteButton
+        :student-id="student.id"
+        @deleted="router.push('/student')"
+      />
+    </p>
     <RouterLink to="/student">返回列表</RouterLink>
   </div>
   <p v-else>搜尋中</p>
