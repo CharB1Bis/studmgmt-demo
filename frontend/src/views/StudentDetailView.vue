@@ -36,6 +36,13 @@ onMounted(() => {
         @deleted="router.push('/student')"
       />
     </p>
+    <RouterLink
+      :to="{
+        name: 'student-update',
+        params: { id: requestId },
+      }"
+      >更新</RouterLink
+    >
     <RouterLink to="/student">返回列表</RouterLink>
   </div>
   <p v-else>搜尋中</p>

@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ananasius.studmgmt_demo.DTO.StudentRegisterForm;
 import com.ananasius.studmgmt_demo.DTO.StudentResponse;
+import com.ananasius.studmgmt_demo.DTO.StudentUpdateForm;
 import com.ananasius.studmgmt_demo.entity.Student;
 import com.ananasius.studmgmt_demo.repository.StudentRepo;
 import com.ananasius.studmgmt_demo.service.StudentService;
@@ -52,6 +54,15 @@ public class StudentController {
 
         URI location = URI.create("/api/student/" + student.getId());
         return ResponseEntity.created(location).body(studentService.toResponse(student));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<StudentResponse> update(
+            @PathVariable int id,
+            @Valid @RequestBody StudentUpdateForm form) {
+        Student student = studentService.updateStudent(id, form.name(), form.classId());
+
+        return ResponseEntity.ok(studentService.toResponse(student));
     }
 
     @DeleteMapping("/{id}")

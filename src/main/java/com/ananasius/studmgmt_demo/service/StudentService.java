@@ -82,6 +82,23 @@ public class StudentService {
     }
 
     @Transactional
+    public Student updateStudent(
+            int studentId,
+            String name,
+            Integer classId) {
+        Student student = this.findStudentById(studentId);
+
+        if (name != null) {
+            this.updateStudentName(studentId, name);
+        }
+        if (classId != null) {
+            this.transferStudent(studentId, classId);
+        }
+
+        return student;
+    }
+
+    @Transactional
     public void deleteStudent(int studentId) {
         Student student = this.findStudentById(studentId);
 
