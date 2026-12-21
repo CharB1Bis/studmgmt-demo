@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import axios from "axios";
 import { useRouter } from "vue-router";
+import ClassSelect from "@/components/ClassSelect.vue";
 
 const form = ref({
   name: "",
@@ -37,10 +38,7 @@ async function registerStudent() {
       學生姓名
       <input type="text" id="name" v-model="form.name" />
     </label>
-    <label for="classId">
-      班級 ID
-      <input type="number" id="classId" v-model="form.classId" />
-    </label>
+    <class-select v-model="form.classId" />
     <button type="submit">註冊</button>
   </form>
   <p v-if="errorMessage" class="errorMessage">{{ errorMessage }}</p>

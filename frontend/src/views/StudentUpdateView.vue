@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import axios from "axios";
+import ClassSelect from "@/components/ClassSelect.vue";
 
 const requestId = Number(useRoute().params.id);
 const form = ref({
@@ -61,10 +62,7 @@ onMounted(() => {
       </label>
     </p>
     <p>
-      <label for="classId">
-        班級 ID：
-        <input type="number" id="classId" v-model="form.classId" />
-      </label>
+      <ClassSelect v-model="form.classId" />
     </p>
     <p>
       <button type="submit">更新</button>

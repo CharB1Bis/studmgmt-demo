@@ -1,16 +1,20 @@
 package com.ananasius.studmgmt_demo.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ananasius.studmgmt_demo.DTO.StudentResponse;
-import com.ananasius.studmgmt_demo.entity.*;
-import com.ananasius.studmgmt_demo.repository.*;
-
-import java.util.List;
-
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+import com.ananasius.studmgmt_demo.entity.ClassEntity;
+import com.ananasius.studmgmt_demo.entity.Course;
+import com.ananasius.studmgmt_demo.entity.Student;
+import com.ananasius.studmgmt_demo.entity.StudentCourseScore;
+import com.ananasius.studmgmt_demo.entity.StudentCourseScoreId;
+import com.ananasius.studmgmt_demo.repository.ClassEntityRepo;
+import com.ananasius.studmgmt_demo.repository.CourseRepo;
+import com.ananasius.studmgmt_demo.repository.StudentCourseScoreRepo;
+import com.ananasius.studmgmt_demo.repository.StudentRepo;
 
 @Service
 public class StudentService {
@@ -18,9 +22,6 @@ public class StudentService {
     private final ClassEntityRepo classRepo;
     private final CourseRepo courseRepo;
     private final StudentCourseScoreRepo scoreRepo;
-
-    @PersistenceContext
-    EntityManager em;
 
     public StudentService(StudentRepo studentRepo, ClassEntityRepo classRepo, CourseRepo courseRepo,
             StudentCourseScoreRepo scoreRepo) {
