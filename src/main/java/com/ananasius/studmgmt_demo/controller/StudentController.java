@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ananasius.studmgmt_demo.DTO.CourseEnrollForm;
 import com.ananasius.studmgmt_demo.DTO.StudentCourseResponse;
 import com.ananasius.studmgmt_demo.DTO.StudentRegisterForm;
 import com.ananasius.studmgmt_demo.DTO.StudentResponse;
@@ -76,6 +77,24 @@ public class StudentController {
     @GetMapping("/{id}/courses")
     public List<StudentCourseResponse> getStudentCourses(@PathVariable int id) {
         return studentService.findStudentCourses(id);
+    }
+
+    @PostMapping("/{id}/courses")
+    public ResponseEntity<List<StudentCourseResponse>> enrollCourse(@PathVariable(value = "id") int studentId,
+            @Valid @RequestBody CourseEnrollForm form) {
+        studentService.enrollCourse(studentId, form.courseId());
+
+        URI location = URI.create("/api/student/" + studentId + "/courses");
+
+        return ResponseEntity.created(location).body(studentService.findStudentCourses(studentId));
+    }
+
+    @DeleteMapping("/{id}/courses/{courseId}")
+    public ResponseEntity<Void> withdrawCourse(@PathVariable(value = "id") int StudentId,
+            @PathVariable(value = "courseId") int CourseId) {
+        studentService.withdrawCourse(StudentId, CourseId);
+
+        return ResponseEntity.noContent().build();
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
