@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ananasius.studmgmt_demo.DTO.StudentCourseResponse;
 import com.ananasius.studmgmt_demo.DTO.StudentRegisterForm;
 import com.ananasius.studmgmt_demo.DTO.StudentResponse;
 import com.ananasius.studmgmt_demo.DTO.StudentUpdateForm;
@@ -70,6 +71,11 @@ public class StudentController {
         studentService.deleteStudent(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/courses")
+    public List<StudentCourseResponse> getStudentCourses(@PathVariable int id) {
+        return studentService.findStudentCourses(id);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

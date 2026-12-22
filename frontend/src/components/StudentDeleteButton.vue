@@ -1,5 +1,5 @@
 <script setup>
-import axios from "axios";
+import http from "@/api/http";
 
 const props = defineProps({
   studentId: {
@@ -16,9 +16,7 @@ async function deleteStudent() {
   }
 
   try {
-    const response = await axios.delete(
-      "http://localhost:8080/api/student/" + requestId,
-    );
+    const response = await http.delete("/student/" + requestId);
 
     console.log("delete sccessfully!");
     emit("deleted", props.studentId);

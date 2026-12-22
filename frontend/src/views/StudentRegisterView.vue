@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from "vue";
-import axios from "axios";
 import { useRouter } from "vue-router";
+import http from "@/api/http";
 import ClassSelect from "@/components/ClassSelect.vue";
 
 const form = ref({
@@ -14,10 +14,7 @@ const router = useRouter();
 async function registerStudent() {
   errorMessage.value = "";
   try {
-    const response = await axios.post(
-      "http://localhost:8080/api/student",
-      form.value,
-    );
+    const response = await http.post("/student", form.value);
     console.log(response.data);
 
     router.push({

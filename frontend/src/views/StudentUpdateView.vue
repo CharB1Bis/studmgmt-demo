@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import axios from "axios";
+import http from "@/api/http";
 import ClassSelect from "@/components/ClassSelect.vue";
 
 const requestId = Number(useRoute().params.id);
@@ -15,9 +15,7 @@ const isFetched = ref(false);
 
 async function getStudent() {
   try {
-    const response = await axios.get(
-      "http://localhost:8080/api/student/" + requestId,
-    );
+    const response = await http.get("/student/" + requestId);
     form.value = {
       name: response.data.name,
       classId: response.data.classId,
@@ -30,10 +28,7 @@ async function getStudent() {
 async function updateStudent() {
   errorMessage.value = "";
   try {
-    const response = await axios.patch(
-      "http://localhost:8080/api/student/" + requestId,
-      form.value,
-    );
+    const response = await http.patch("/student/" + requestId, form.value);
     console.log(response.data);
 
     router.push({

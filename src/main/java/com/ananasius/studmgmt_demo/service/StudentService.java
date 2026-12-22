@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ananasius.studmgmt_demo.DTO.StudentCourseResponse;
 import com.ananasius.studmgmt_demo.DTO.StudentResponse;
 import com.ananasius.studmgmt_demo.entity.ClassEntity;
 import com.ananasius.studmgmt_demo.entity.Course;
@@ -120,6 +121,16 @@ public class StudentService {
         return studentRepo.save(newStudent);
     }
 
+    @Transactional(readOnly = true)
+    public List<StudentCourseResponse> findStudentCourses(int studentId) {
+        findStudentById(studentId);
+
+        return scoreRepo.findByStudent_Id(studentId)
+                .stream()
+                .map(this::toCourseResponse)
+                .toList();
+    }
+
     @Transactional
     public StudentCourseScore enrollCourse(int studentId, int courseId) {
         if (studentId <= 0 || courseId <= 0) {
@@ -170,7 +181,6 @@ public class StudentService {
     }
 
     /* Mappers */
-    @Transactional
     public StudentResponse toResponse(Student student) {
         return new StudentResponse(
                 student.getId(),
@@ -178,8 +188,17 @@ public class StudentService {
                 student.getClassEntity().getId());
     }
 
-    @Transactional
     public List<StudentResponse> toResponses(List<Student> students) {
         return students.stream().map(this::toResponse).toList();
+    }
+
+    private StudentCourseResponse toCourseResponse(StudentCourseScore record) {
+        Course course = record.getCourse();
+
+        return new StudentCourseResponse(
+                course.getId(),
+                course.getName(),
+                course.getCredit(),
+                record.getScore());
     }
 }

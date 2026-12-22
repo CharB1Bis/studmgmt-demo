@@ -1,13 +1,13 @@
 <script setup>
 import { ref, onMounted } from "vue";
-import axios from "axios";
+import http from "@/api/http";
 
 const classes = ref([]);
 const classId = defineModel();
 
 async function getClasses() {
   try {
-    const response = await axios.get("http://localhost:8080/api/class");
+    const response = await http.get("/class");
     classes.value = response.data;
   } catch (error) {
     console.log("Failed to fetch classes:", error);

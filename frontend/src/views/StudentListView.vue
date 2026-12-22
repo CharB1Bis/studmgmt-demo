@@ -1,13 +1,13 @@
 <script setup>
 import { ref, onMounted } from "vue";
-import axios from "axios";
+import http from "@/api/http";
 import StudentDeleteButton from "@/components/StudentDeleteButton.vue";
 
 const students = ref([]);
 
 async function getStudents() {
   try {
-    const response = await axios.get("http://localhost:8080/api/student");
+    const response = await http.get("/student");
     students.value = response.data;
   } catch (error) {
     console.log("Failed to fetch students:", error);
